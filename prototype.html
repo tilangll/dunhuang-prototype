@@ -266,9 +266,9 @@ window.addEventListener('DOMContentLoaded', () => {
   // 原图约 x:0, y:700, w:1500, h:900
   calcHotspot(imgCollection, 1500, 4704, 0, 700, 1500, 900, 'hotspot-to-detail');
 
-  // 图2 → 左上角返回箭头
-  // 原图1500×8450，返回箭头约 x:30, y:110, w:100, h:100
-  calcHotspot(imgDetail, 1500, 8450, 30, 110, 100, 100, 'hotspot-detail-back');
+  // 图2 → 「< 探店报告」箭头+文字整行
+  // 原图1500×8450，覆盖箭头+文字区域 x:20, y:60, w:420, h:100
+  calcHotspot(imgDetail, 1500, 8450, 20, 60, 420, 100, 'hotspot-detail-back');
 });
 </script>
 

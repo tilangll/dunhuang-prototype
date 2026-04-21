@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>敦煌美食原型</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ===== 手机壳容器 ===== */
+  #app {
+    position: relative;
+    width: 375px;
+    height: 812px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* 全屏居中 */
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #1a1a1a;
+  }
+
+  /* ===== 页面基础 ===== */
+  .page {
+    position: absolute;
+    top: 0; left: 0;
+    width: 375px;
+    height: 812px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #fff;
+    display: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .page.active { display: block; }
+
+  /* 页面切换动画 */
+  .page.slide-in-right {
+    animation: slideInRight 0.3s ease forwards;
+  }
+  .page.slide-out-left {
+    animation: slideOutLeft 0.3s ease forwards;
+  }
+  .page.slide-in-left {
+    animation: slideInLeft 0.3s ease forwards;
+  }
+  .page.slide-out-right {
+    animation: slideOutRight 0.3s ease forwards;
+  }
+
+  @keyframes slideInRight {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+  @keyframes slideOutLeft {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-100%); }
+  }
+  @keyframes slideInLeft {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(0); }
+  }
+  @keyframes slideOutRight {
+    from { transform: translateX(0); }
+    to   { transform: translateX(100%); }
+  }
+
+  /* ===== 图片铺满容器 ===== */
+  .page-img {
+    width: 375px;
+    display: block;
+  }
+
+  /* ===== 热区通用样式 ===== */
+  .hotspot {
+    position: absolute;
+    cursor: pointer;
+    /* 调试时可打开下面这行看热区范围 */
+    /* background: rgba(255,100,100,0.25); border: 1px solid red; */
+  }
+
+  /* ===== PAGE 3：首页信息流 ===== */
+  #page-home {
+    background: #f5f5f5;
+  }
+
+  /* 首页图片容器 */
+  #page-home .img-wrap {
+    position: relative;
+    width: 375px;
+  }
+
+  /* 「私藏爆火小店」卡片热区
+     图3原图 1500×4634，显示宽375px，缩放比 = 375/1500 = 0.25
+     卡片在原图约 y:1580~1900, x:30~750 → 显示坐标 y:395~475, x:7~188
+     左侧大卡片区域 */
+  #hotspot-collection {
+    left: 7px;
+    top: 395px;
+    width: 181px;
+    height: 130px;
+    border-radius: 12px;
+  }
+
+  /* ===== PAGE 1：合集门店列表 ===== */
+  #page-collection {
+    background: #1a0a00;
+  }
+
+  /* 返回箭头热区
+     图1原图 1500×4704，缩放比 0.25
+     左上角返回箭头约 x:30~120, y:120~200 → 显示 x:7~30, y:30~50 */
+  #hotspot-back {
+    left: 8px;
+    top: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  /* ===== PAGE 2：餐厅详情 ===== */
+  #page-detail {
+    background: #faf8f4;
+  }
+
+  /* 详情页返回热区（左上角） */
+  #hotspot-detail-back {
+    left: 8px;
+    top: 28px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  /* ===== 点击涟漪效果 ===== */
+  .hotspot:active {
+    background: rgba(255,255,255,0.15) !important;
+    border-radius: inherit;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ========== PAGE 3: 首页信息流 ========== -->
+  <div class="page active" id="page-home">
+    <div class="img-wrap" style="position:relative;">
+      <img class="page-img" src="%E9%A6%96%E9%A1%B5%E4%BF%A1%E6%81%AF%E6%B5%81@2x%20(1).png" alt="首页信息流" id="img-home">
+      <!-- 「私藏爆火小店」卡片热区，点击跳转到合集页 -->
+      <div class="hotspot" id="hotspot-collection" onclick="goTo('page-collection','forward')"></div>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 1: 合集门店列表 ========== -->
+  <div class="page" id="page-collection">
+    <div class="img-wrap" style="position:relative;">
+      <img class="page-img" src="%E5%90%88%E9%9B%86%E6%96%B9%E6%A1%88-%E9%97%A8%E5%BA%97%E4%BF%A1%E6%81%AF%E5%9C%A8%E4%B8%8A@2x.png" alt="合集门店列表" id="img-collection">
+      <!-- 左上角返回箭头 -->
+      <div class="hotspot" id="hotspot-back" onclick="goTo('page-home','back')"></div>
+      <!-- 内容卡片热区，点击跳转到详情页（后续精确定位） -->
+      <div class="hotspot" id="hotspot-to-detail" onclick="goTo('page-detail','forward')"
+           style="left:0;top:200px;width:375px;height:200px;"></div>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 2: 餐厅详情 ========== -->
+  <div class="page" id="page-detail">
+    <div class="img-wrap" style="position:relative;">
+      <img class="page-img" src="%E7%AE%80%E7%BA%A6%E7%89%88%E6%9C%AC%20%E6%B5%852@1x.png" alt="餐厅详情" id="img-detail">
+      <!-- 左上角返回箭头 -->
+      <div class="hotspot" id="hotspot-detail-back" onclick="goTo('page-collection','back')"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== 路由状态 =====
+let currentPage = 'page-home';
+let isAnimating = false;
+
+// ===== 页面跳转 =====
+function goTo(targetId, direction) {
+  if (isAnimating || targetId === currentPage) return;
+  isAnimating = true;
+
+  const current = document.getElementById(currentPage);
+  const target  = document.getElementById(targetId);
+
+  // 目标页先显示（在当前页后面）
+  target.style.display = 'block';
+  target.style.transform = direction === 'forward' ? 'translateX(100%)' : 'translateX(-100%)';
+
+  // 强制重排
+  target.getBoundingClientRect();
+
+  // 同时动画
+  current.style.transition = 'transform 0.3s ease';
+  target.style.transition  = 'transform 0.3s ease';
+
+  current.style.transform = direction === 'forward' ? 'translateX(-30%)' : 'translateX(100%)';
+  target.style.transform  = 'translateX(0)';
+
+  setTimeout(() => {
+    current.style.display = 'none';
+    current.style.transition = '';
+    current.style.transform  = '';
+    target.style.transition  = '';
+    target.classList.add('active');
+    currentPage = targetId;
+    isAnimating = false;
+  }, 300);
+}
+
+// ===== 图片加载后动态计算热区位置 =====
+// 图3（首页）：「私藏爆火小店」卡片
+// 原图尺寸 1500×4634，显示宽375，缩放比0.25
+// 卡片左侧大图区域（敦煌逛吃指南模块）
+// 原图坐标约：x=30, y=1560, w=720, h=340
+function calcHotspot(imgEl, origW, origH, ox, oy, ow, oh, hotspotId) {
+  function update() {
+    const displayW = imgEl.offsetWidth || 375;
+    const scale = displayW / origW;
+    const el = document.getElementById(hotspotId);
+    if (!el) return;
+    el.style.left   = Math.round(ox * scale) + 'px';
+    el.style.top    = Math.round(oy * scale) + 'px';
+    el.style.width  = Math.round(ow * scale) + 'px';
+    el.style.height = Math.round(oh * scale) + 'px';
+  }
+  if (imgEl.complete) update();
+  else imgEl.addEventListener('load', update);
+  window.addEventListener('resize', update);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const imgHome       = document.getElementById('img-home');
+  const imgCollection = document.getElementById('img-collection');
+  const imgDetail     = document.getElementById('img-detail');
+
+  // 图3 → 「私藏爆火小店」左侧大卡片
+  // 原图1500×4634，卡片区域约 x:28, y:1555, w:710, h:350
+  calcHotspot(imgHome, 1500, 4634, 28, 1555, 710, 350, 'hotspot-collection');
+
+  // 图1 → 左上角返回箭头
+  // 原图1500×4704，返回箭头约 x:30, y:110, w:100, h:100
+  calcHotspot(imgCollection, 1500, 4704, 30, 110, 100, 100, 'hotspot-back');
+
+  // 图1 → 内容卡片（点击进详情），先给一个大范围，后续精确
+  // 原图约 x:0, y:700, w:1500, h:900
+  calcHotspot(imgCollection, 1500, 4704, 0, 700, 1500, 900, 'hotspot-to-detail');
+
+  // 图2 → 左上角返回箭头
+  // 原图1500×8450，返回箭头约 x:30, y:110, w:100, h:100
+  calcHotspot(imgDetail, 1500, 8450, 30, 110, 100, 100, 'hotspot-detail-back');
+});
+</script>
+
+</body>
+</html>
